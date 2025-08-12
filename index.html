@@ -1,0 +1,92 @@
+npm<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Formulario de Ticket</title>
+  <link rel="stylesheet" href="css.css">
+</head>
+<body>
+  <h1>Formulario de Ticket</h1>
+  <form id="formticket">
+    <label for="nombre">Nombre</label>
+    <input id="nombre" name="nombre" type="text" placeholder="Ingrese su nombre" autocomplete="off" required>
+
+    <label for="apellido">Apellido</label>
+    <input id="apellido" name="apellido" type="text" placeholder="Ingrese su apellido" autocomplete="off" required>
+
+    <label for="telefono">Teléfono</label>
+    <input id="telefono" name="telefono" type="text" placeholder="Ingrese un teléfono" autocomplete="off" required>
+
+    <label for="fecha_ingreso">Fecha de ingreso</label>
+    <input id="fecha_ingreso" name="fecha_ingreso" type="date" autocomplete="off" required>
+
+    <label for="computadora">Computadora</label>
+    <input id="computadora" name="computadora" type="text" autocomplete="off" required>
+
+    <label for="observaciones">Observaciones</label>
+    <input id="observaciones" name="observaciones" type="text" autocomplete="off">
+
+    <label for="estado">Estado</label>
+    <input id="estado" name="estado" type="text" autocomplete="off" required>
+
+    <button type="submit">Enviar</button>
+  </form>
+
+  <section id="tickets-registrados">
+    <h2>Tickets Registrados</h2>
+    <ul id="tickets-list">
+      <li>No hay tickets registrados.</li>
+    </ul>
+  </section>
+
+  <script>
+    src="main.js"
+    const form = document.getElementById('formticket');
+    const ticketsList = document.getElementById('tickets-list');
+
+    let tickets = [];
+
+    function mostrarTickets() {
+      ticketsList.innerHTML = '';
+      if (tickets.length === 0) {
+        ticketsList.innerHTML = '<li>No hay tickets registrados.</li>';
+        return;
+      }
+      tickets.forEach(ticket => {
+        const li = document.createElement('li');
+        li.textContent = `${ticket.nombre} ${ticket.apellido} - ${ticket.computadora} - Estado: ${ticket.estado}`;
+        ticketsList.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      try {
+        const response = await fetch('http://localhost:3000/api/tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (!response.ok) {
+          alert('Error al registrar ticket');
+          return;
+        }
+      } catch (error) {
+        alert('No se pudo conectar al servidor');
+        return;
+      }
+      // Por ahora guardamos localmente y mostramos
+      tickets.push(data);
+      mostrarTickets();
+
+      form.reset();
+    });
+
+    mostrarTickets();
+  </script>
+</body>
+</html>
